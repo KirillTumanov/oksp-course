@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Карточка записи</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 30px auto;
+        }
+
+        .card {
+            border: 1px solid #ccc;
+            padding: 20px;
+        }
+
+        dt {
+            font-weight: bold;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<p>
+    <a href="/web/appointments">← Назад к списку</a>
+</p>
+
+<h1>Карточка записи №{{ appointment.id }}</h1>
+
+<div class="card">
+
+    <dl>
+        <dt>Клиент</dt>
+        <dd>{{ appointment.client_name }}</dd>
+
+        <dt>Статус</dt>
+        <dd>{{ appointment.status }}</dd>
+
+        <dt>Услуга</dt>
+        <dd>{{ appointment.service.name }}</dd>
+
+        <dt>Длительность услуги</dt>
+        <dd>{{ appointment.service.duration_minutes }} мин.</dd>
+
+        <dt>Специалист</dt>
+        <dd>{{ appointment.slot.specialist.name }}</dd>
+
+        <dt>Начало приёма</dt>
+        <dd>{{ appointment.slot.starts_at }}</dd>
+
+        <dt>Длительность слота</dt>
+        <dd>{{ appointment.slot.duration_minutes }} мин.</dd>
+    </dl>
+
+</div>
+
+</body>
+</html>

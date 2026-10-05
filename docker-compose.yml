@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: kirill_tumanov_db
+    environment:
+      POSTGRES_USER: course
+      POSTGRES_PASSWORD: course
+      POSTGRES_DB: kirill_tumanov
+    ports:
+      - "5432:5432"
+    volumes:
+      - course-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U course -d kirill_tumanov"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  course-db-data:

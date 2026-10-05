@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Записи</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+        nav {
+            margin-bottom: 25px;
+        }
+
+        nav a {
+            margin-right: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background: #eee;
+        }
+
+        form {
+            margin-bottom: 20px;
+        }
+
+        .pagination {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <a href="/web/appointments">Записи</a>
+    <a href="/web/summary">Сводка</a>
+    <a href="/docs">API</a>
+</nav>
+
+<h1>Записи на приём</h1>
+
+<form method="get" action="/web/appointments">
+    <label>Статус:</label>
+
+    <select name="status">
+        <option value="">Все</option>
+
+        <option value="active"
+            {% if status == "active" %}selected{% endif %}>
+            Активные
+        </option>
+
+        <option value="cancelled"
+            {% if status == "cancelled" %}selected{% endif %}>
+            Отменённые
+        </option>
+    </select>
+
+    <button type="submit">Фильтровать</button>
+</form>
+
+<p>
+    Всего записей: <strong>{{ total }}</strong>
+</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Клиент</th>
+            <th>Услуга</th>
+            <th>Слот</th>
+            <th>Статус</th>
+            <th>Действие</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for appointment in appointments %}
+        <tr>
+            <td>{{ appointment.id }}</td>
+            <td>{{ appointment.client_name }}</td>
+            <td>{{ appointment.service.name }}</td>
+            <td>{{ appointment.slot.starts_at }}</td>
+            <td>{{ appointment.status }}</td>
+            <td>
+                <a href="/web/appointments/{{ appointment.id }}">
+                    Открыть
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="pagination">
+
+    {% if page > 1 %}
+        <a href="/web/appointments?page={{ page - 1 }}&status={{ status or '' }}">
+            ← Назад
+        </a>
+    {% endif %}
+
+    Страница {{ page }}
+
+    {% if page * size < total %}
+        <a href="/web/appointments?page={{ page + 1 }}&status={{ status or '' }}">
+            Вперёд →
+        </a>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

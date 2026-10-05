@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Сводка</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 30px auto;
+        }
+
+        nav {
+            margin-bottom: 25px;
+        }
+
+        nav a {
+            margin-right: 20px;
+        }
+
+        .filter {
+            margin-bottom: 25px;
+            padding: 15px;
+            border: 1px solid #ccc;
+        }
+
+        .filter input,
+        .filter button {
+            margin-right: 10px;
+            padding: 6px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat {
+            border: 1px solid #ccc;
+            padding: 15px;
+            min-width: 180px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+        }
+
+        th {
+            background: #eee;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <a href="/web/appointments">Записи</a>
+    <a href="/web/summary">Сводка</a>
+    <a href="/docs">API</a>
+</nav>
+
+<h1>Сводная информация</h1>
+
+<form class="filter" method="get" action="/web/summary">
+    <label>Дата с:</label>
+    <input
+        type="date"
+        name="date_from"
+        value="{{ date_from or '' }}"
+    >
+
+    <label>Дата по:</label>
+    <input
+        type="date"
+        name="date_to"
+        value="{{ date_to or '' }}"
+    >
+
+    <button type="submit">Показать</button>
+</form>
+
+<div class="stats">
+
+    <div class="stat">
+        <strong>Всего записей</strong>
+        <p>{{ total }}</p>
+    </div>
+
+    <div class="stat">
+        <strong>Отменено</strong>
+        <p>{{ cancelled }}</p>
+    </div>
+
+    <div class="stat">
+        <strong>Доля отмен</strong>
+        <p>{{ cancellation_rate }} %</p>
+    </div>
+
+</div>
+
+<h2>Загрузка специалистов</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Специалист</th>
+            <th>Количество записей</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for specialist in specialists %}
+        <tr>
+            <td>{{ specialist.id }}</td>
+            <td>{{ specialist.name }}</td>
+            <td>{{ specialist.appointments }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+</body>
+</html>
