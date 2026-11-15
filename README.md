@@ -35,6 +35,33 @@
 - логин: `demo`
 - пароль: `demo`
 
+## Переменные окружения
+
+Сервис использует следующие переменные окружения:
+
+- `DATABASE_URL` — строка подключения к PostgreSQL;
+- `SESSION_SECRET` — секретный ключ сессии;
+- `APP_USER` — логин пользователя учебного стенда;
+- `APP_PASSWORD` — пароль пользователя учебного стенда.
+
+Значения по умолчанию:
+```ini
+DATABASE_URL=postgresql+psycopg://course:course@localhost:5432/kirill_tumanov
+SESSION_SECRET=change-me
+APP_USER=demo
+APP_PASSWORD=demo
+```
+
+При необходимости значения можно задать перед запуском:
+```javascript
+export DATABASE_URL="postgresql+psycopg://course:course@localhost:5432/kirill_tumanov"
+export SESSION_SECRET="change-me"
+export APP_USER="demo"
+export APP_PASSWORD="demo"
+```
+
+Если переменные не заданы явно, сервис использует указанные выше значения по умолчанию.
+
 ## Запуск проекта
 
 ### 1. Перейти в каталог проекта
@@ -79,17 +106,24 @@ docker compose up -d db
 docker compose ps
 ```
 
-### 6. Наполнить базу данных
+### 6. Создать схему базы данных
+
+Перед наполнением базы необходимо импортировать приложение, поскольку схема создаётся при импорте `app.main`.
+```
+python -c "import app.main"
+```
+
+После выполнения команды необходимые таблицы будут созданы в PostgreSQL.
+
+### 7. Наполнить базу данных
 
 Малый набор:
-
-```bash
+```
 python scripts/seed.py small
 ```
 
 Рабочий набор:
-
-```bash
+```
 python scripts/seed.py work
 ```
 
@@ -104,21 +138,18 @@ python scripts/seed.py work
 
 Наполнение воспроизводимо благодаря фиксированному значению `random.seed(42)`.
 
-### 7. Запустить сервер
-
-```bash
+### 8. Запустить сервер
+```
 uvicorn app.main:app --reload
 ```
 
 Сервис будет доступен по адресу:
-
-```text
+```yaml
 http://127.0.0.1:8000
 ```
 
 Swagger UI:
-
-```text
+```yaml
 http://127.0.0.1:8000/docs
 ```
 
