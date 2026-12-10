@@ -366,25 +366,14 @@ def summary(
 ):
     require_user(request)
 
-    total = (
-        db.scalar(
-            select(func.count())
-            .select_from(models.Appointment)
-        )
-        or 0
-    )
-
-    cancelled = (
-        db.scalar(
-            select(func.count())
-            .select_from(models.Appointment)
-            .where(
-                models.Appointment.status
-                == "cancelled"
-            )
-        )
-        or 0
-    )
+    total, cancelled = db.execute(
+        select(
+            func.count(),
+            func.count().filter(
+                models.Appointment.status == "cancelled"
+            ),
+        ).select_from(models.Appointment)
+    ).one()
 
     cancellation_rate = (
         cancelled / total
