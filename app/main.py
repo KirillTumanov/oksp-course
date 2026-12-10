@@ -6,12 +6,19 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
+from fastapi.encoders import jsonable_encoder
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
 
 from app import models
 from app.auth import check_credentials, require_user
+from app.cache import (
+    get_cached_slots,
+    invalidate_slots_cache,
+    set_cached_slots,
+    slots_cache_key,
+)
 from app.database import (
     Base,
     engine,
@@ -93,9 +100,17 @@ def list_services(
 def list_slots(
     request: Request,
     service_id: int,
+    specialist_id: int | None = None,
+    date_from: date | None = None,
+    date_to: date | None = None,
     db: Session = Depends(get_db),
 ):
     require_user(request)
+
+    key = slots_cache_key(service_id, specialist_id, date_from, date_to)
+    cached = get_cached_slots(key)
+    if cached is not None:
+        return cached
 
     service = db.get(models.Service, service_id)
 
@@ -105,17 +120,26 @@ def list_slots(
             detail="Service not found",
         )
 
-    rows = db.scalars(
-        select(models.Slot)
-        .where(
-            models.Slot.is_available.is_(True),
-            models.Slot.duration_minutes >= service.duration_minutes,
+    query = select(models.Slot).where(
+        models.Slot.is_available.is_(True),
+        models.Slot.duration_minutes >= service.duration_minutes,
+    )
+    if specialist_id is not None:
+        query = query.where(models.Slot.specialist_id == specialist_id)
+    if date_from is not None:
+        query = query.where(
+            models.Slot.starts_at >= datetime.combine(date_from, datetime_time.min)
         )
-        .order_by(models.Slot.starts_at)
-        .limit(100)
+    if date_to is not None:
+        query = query.where(
+            models.Slot.starts_at <= datetime.combine(date_to, datetime_time.max)
+        )
+
+    rows = db.scalars(
+        query.order_by(models.Slot.starts_at).limit(100)
     ).all()
 
-    return [
+    slots = [
         {
             "id": row.id,
             "specialist_id": row.specialist_id,
@@ -124,6 +148,9 @@ def list_slots(
         }
         for row in rows
     ]
+    slots = jsonable_encoder(slots)
+    set_cached_slots(key, slots)
+    return slots
 
 
 @app.get("/api/appointments")
@@ -228,9 +255,10 @@ def create_appointment(
 ):
     require_user(request)
 
-    slot = db.get(
-        models.Slot,
-        slot_id,
+    slot = db.scalar(
+        select(models.Slot)
+        .where(models.Slot.id == slot_id)
+        .with_for_update()
     )
 
     service = db.get(
@@ -314,6 +342,7 @@ def create_appointment(
 
     db.add(appointment)
     db.commit()
+    invalidate_slots_cache()
     db.refresh(appointment)
 
     return {
@@ -353,6 +382,7 @@ def cancel_appointment(
     appointment.slot.is_available = True
 
     db.commit()
+    invalidate_slots_cache()
 
     return {
         "status": "cancelled",
@@ -682,12 +712,22 @@ def profile_appointments(
 def profile_slots(
     request: Request,
     service_id: int = 1,
+    specialist_id: int | None = None,
+    date_from: date | None = None,
+    date_to: date | None = None,
     db: Session = Depends(get_db),
 ):
     require_user(request)
     return _profile_operation(
         "GET /api/slots",
-        lambda: list_slots(request, service_id=service_id, db=db),
+        lambda: list_slots(
+            request,
+            service_id=service_id,
+            specialist_id=specialist_id,
+            date_from=date_from,
+            date_to=date_to,
+            db=db,
+        ),
     )
 
 

@@ -5,3 +5,7 @@ __pycache__/
 cookies.txt
 .env
 .DS_Store
+
+# Load testing results
+/load/results/
+/resources-summary.txt
